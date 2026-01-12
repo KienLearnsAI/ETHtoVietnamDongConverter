@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETH → VND</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #fafaf9;
+            --bg-card: #ffffff;
+            --text-primary: #1c1917;
+            --text-secondary: #78716c;
+            --text-muted: #a8a29e;
+            --accent: #0d9488;
+            --accent-light: #ccfbf1;
+            --border: #e7e5e4;
+            --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04);
+            --shadow-md: 0 4px 20px rgba(28, 25, 23, 0.06), 0 1px 3px rgba(28, 25, 23, 0.04);
+            --shadow-lg: 0 12px 40px rgba(28, 25, 23, 0.08), 0 4px 12px rgba(28, 25, 23, 0.04);
+        }
+
+        body {
+            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #627eea 0%, #3b4b9e 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(98, 126, 234, 0.3);
+        }
+
+        .logo svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .eth-input {
+            width: 100%;
+            padding: 16px 70px 16px 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 500;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .eth-input:focus {
+            border-color: var(--accent);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 4px var(--accent-light);
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .result-section {
+            background: linear-gradient(145deg, #f5f5f4 0%, #fafaf9 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .result-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 32px;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        .result-value.loading {
+            opacity: 0.4;
+        }
+
+        .result-suffix {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-left: 6px;
+        }
+
+        .rate-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 14px;
+        }
+
+        .rate-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .rate-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timestamp svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-family: 'Instrument Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-light);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #99f6e4;
+            transform: translateY(-1px);
+        }
+
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .refresh-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            transition: transform 0.3s ease;
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .error-state {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #dc2626;
+            display: none;
+        }
+
+        .error-state.visible {
+            display: block;
+        }
+
+        .countdown {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="logo">
+                    <svg viewBox="0 0 256 417" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M127.961 0l-2.795 9.5v275.668l2.795 2.79 127.962-75.638z" fill-opacity=".8"/>
+                        <path d="M127.962 0L0 212.32l127.962 75.639V154.158z"/>
+                        <path d="M127.961 312.187l-1.575 1.92v98.199l1.575 4.6L256 236.587z" fill-opacity=".8"/>
+                        <path d="M127.962 416.905v-104.72L0 236.585z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="title">ETH → VND</div>
+                    <div class="subtitle">Live Ethereum converter</div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="ethAmount">Amount in ETH</label>
+                <div class="input-wrapper">
+                    <input
+                        type="number"
+                        id="ethAmount"
+                        class="eth-input"
+                        value="0.1"
+                        step="0.01"
+                        min="0"
+                        placeholder="0.00"
+                    >
+                    <span class="input-suffix">ETH</span>
+                </div>
+            </div>
+
+            <div class="error-state" id="errorState">
+                Unable to fetch exchange rate. Please try again.
+            </div>
+
+            <div class="result-section">
+                <div class="result-label">Converted Amount</div>
+                <div class="result-value" id="vndResult">
+                    —<span class="result-suffix">VND</span>
+                </div>
+            </div>
+
+            <div class="rate-display">
+                <span class="rate-text">Current rate</span>
+                <span class="rate-value" id="currentRate">1 ETH = — VND</span>
+            </div>
+
+            <div class="meta-row">
+                <div class="timestamp" id="timestamp">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    <span id="lastUpdate">Updating...</span>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" onclick="fetchRate()">
+                    <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                    Refresh
+                </button>
+            </div>
+
+            <div class="countdown" id="countdown"></div>
+        </div>
+
+        <div class="footer">
+            Data from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=vnd';
+        const REFRESH_INTERVAL = 60;
+
+        let currentRate = null;
+        let isLoading = false;
+        let countdown = REFRESH_INTERVAL;
+        let countdownInterval = null;
+
+        const ethInput = document.getElementById('ethAmount');
+        const vndResult = document.getElementById('vndResult');
+        const currentRateEl = document.getElementById('currentRate');
+        const lastUpdateEl = document.getElementById('lastUpdate');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const errorState = document.getElementById('errorState');
+        const countdownEl = document.getElementById('countdown');
+
+        function formatVND(number) {
+            if (number === null || isNaN(number)) return '—';
+            return new Intl.NumberFormat('vi-VN').format(Math.round(number));
+        }
+
+        function formatRate(rate) {
+            if (rate === null) return '1 ETH = — VND';
+            return `1 ETH = ${new Intl.NumberFormat('vi-VN').format(Math.round(rate))} VND`;
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+        }
+
+        function updateResult() {
+            const ethAmount = parseFloat(ethInput.value) || 0;
+            if (currentRate !== null) {
+                const vndAmount = ethAmount * currentRate;
+                vndResult.innerHTML = `${formatVND(vndAmount)}<span class="result-suffix">VND</span>`;
+            }
+        }
+
+        function setLoading(loading) {
+            isLoading = loading;
+            refreshBtn.disabled = loading;
+            refreshBtn.classList.toggle('loading', loading);
+            vndResult.classList.toggle('loading', loading);
+        }
+
+        function showError(show) {
+            errorState.classList.toggle('visible', show);
+        }
+
+        function startCountdown() {
+            countdown = REFRESH_INTERVAL;
+            updateCountdownDisplay();
+
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            countdownInterval = setInterval(() => {
+                countdown--;
+                updateCountdownDisplay();
+
+                if (countdown <= 0) {
+                    fetchRate();
+                }
+            }, 1000);
+        }
+
+        function updateCountdownDisplay() {
+            countdownEl.textContent = `Auto-refresh in ${countdown}s`;
+        }
+
+        async function fetchRate() {
+            if (isLoading) return;
+
+            setLoading(true);
+            showError(false);
+
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('API request failed');
+
+                const data = await response.json();
+                currentRate = data.ethereum.vnd;
+
+                currentRateEl.textContent = formatRate(currentRate);
+                lastUpdateEl.textContent = formatTime(new Date());
+
+                updateResult();
+                startCountdown();
+            } catch (error) {
+                console.error('Failed to fetch rate:', error);
+                showError(true);
+                countdown = 30;
+                startCountdown();
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        ethInput.addEventListener('input', updateResult);
+
+        fetchRate();
+    </script>
+</body>
+</html>
